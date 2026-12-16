@@ -1,0 +1,421 @@
+
+{% extends "base.html" %}
+
+{% block title %}Doctors | CareSync HIMS{% endblock %}
+
+{% block content %}
+
+<div class="doctor-header">
+    <div>
+        <span class="doctor-eyebrow">MEDICAL STAFF MANAGEMENT</span>
+        <h1>Doctors</h1>
+        <p>Register and manage hospital doctor profiles.</p>
+    </div>
+
+    <button class="doctor-primary-btn" type="button"
+            onclick="document.getElementById('doctorForm').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-user-plus"></i> Add Doctor
+    </button>
+</div>
+
+<!-- SUMMARY -->
+
+<div class="doctor-summary">
+    <div class="doctor-summary-card">
+        <div class="doctor-summary-icon">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+        <div>
+            <span>Total Registered Doctors</span>
+            <h2>{{ doctors|length }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- DOCTOR REGISTRATION -->
+
+<div class="doctor-panel" id="doctorForm">
+
+    <div class="doctor-panel-heading">
+        <div>
+            <h3><i class="fa-solid fa-user-doctor"></i> Doctor Registration</h3>
+            <p>Enter professional and contact information.</p>
+        </div>
+        <span class="doctor-required">* Required fields</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('doctors') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="doctor-form-grid">
+
+            <div class="doctor-field">
+                <label>Doctor Full Name <span>*</span></label>
+                <input type="text" name="full_name" maxlength="150"
+                       placeholder="Enter doctor's full name" required>
+            </div>
+
+            <div class="doctor-field">
+                <label>Department <span>*</span></label>
+                <input type="text" name="department" maxlength="100"
+                       placeholder="e.g. Cardiology" required>
+            </div>
+
+            <div class="doctor-field">
+                <label>Speciality <span>*</span></label>
+                <input type="text" name="speciality" maxlength="120"
+                       placeholder="e.g. Cardiologist" required>
+            </div>
+
+            <div class="doctor-field">
+                <label>Phone Number</label>
+                <input type="tel" name="phone" maxlength="20"
+                       placeholder="Enter phone number">
+            </div>
+
+            <div class="doctor-field">
+                <label>Email Address</label>
+                <input type="email" name="email" maxlength="150"
+                       placeholder="Enter professional email">
+            </div>
+
+            <div class="doctor-field">
+                <label>Consultation Fee (₹)</label>
+                <input type="number" name="consultation_fee"
+                       min="0" max="99999999.99" step="0.01"
+                       value="0.00" required>
+            </div>
+
+        </div>
+
+        <div class="doctor-form-actions">
+            <button type="reset" class="doctor-reset-btn">Clear Form</button>
+            <button type="submit" class="doctor-primary-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Doctor
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- DOCTOR RECORDS -->
+
+<div class="doctor-panel">
+
+    <div class="doctor-panel-heading">
+        <div>
+            <h3><i class="fa-solid fa-users"></i> Doctor Directory</h3>
+            <p>Registered doctor records from MySQL database.</p>
+        </div>
+    </div>
+
+    <div class="doctor-table-wrapper">
+        <table class="doctor-table">
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Department</th>
+                    <th>Speciality</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Consultation Fee</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                    <td class="doctor-name">
+                        <div class="doctor-table-avatar">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        {{ doctor.full_name }}
+                    </td>
+                    <td>{{ doctor.department }}</td>
+                    <td>{{ doctor.speciality }}</td>
+                    <td>{{ doctor.phone or '—' }}</td>
+                    <td>{{ doctor.email or '—' }}</td>
+                    <td>₹{{ "%.2f"|format(doctor.consultation_fee) }}</td>
+                    <td>
+                        {% if doctor.is_active %}
+                            <span class="doctor-status active">Active</span>
+                        {% else %}
+                            <span class="doctor-status inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="doctor-empty">
+                            <i class="fa-solid fa-user-doctor"></i>
+                            <h4>No Doctor Records Found</h4>
+                            <p>Doctor profiles will appear here after registration.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doctor-footer">
+        Showing {{ doctors|length }} registered doctor(s)
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.doctor-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:22px;
+}
+.doctor-eyebrow {
+    color:#82e8ff;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+}
+.doctor-header h1 {
+    font-size:29px;
+    font-weight:800;
+    margin:5px 0;
+}
+.doctor-header p,
+.doctor-panel-heading p {
+    color:#c7e5fa;
+    font-size:12px;
+    margin:0;
+}
+.doctor-primary-btn {
+    padding:11px 17px;
+    color:#fff;
+    background:linear-gradient(110deg,#05bce8,#467bff);
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+.doctor-primary-btn:hover {
+    filter:brightness(1.12);
+}
+.doctor-summary {
+    margin-bottom:20px;
+}
+.doctor-summary-card {
+    display:flex;
+    align-items:center;
+    gap:15px;
+    width:270px;
+    max-width:100%;
+    box-sizing:border-box;
+    padding:17px;
+    background:rgba(220,243,255,.15);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:15px;
+    backdrop-filter:blur(18px);
+}
+.doctor-summary-icon {
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    color:#8ceaff;
+    background:rgba(36,169,255,.2);
+    border-radius:12px;
+    font-size:20px;
+}
+.doctor-summary-card span {
+    color:#d3eafa;
+    font-size:11px;
+}
+.doctor-summary-card h2 {
+    margin:4px 0 0;
+    font-size:24px;
+    font-weight:800;
+}
+.doctor-panel {
+    padding:22px;
+    margin-bottom:20px;
+    background:rgba(220,243,255,.14);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:17px;
+    backdrop-filter:blur(18px);
+    box-shadow:0 9px 25px rgba(0,0,0,.12);
+}
+.doctor-panel-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:22px;
+}
+.doctor-panel-heading h3 {
+    font-size:16px;
+    font-weight:800;
+    margin:0 0 6px;
+}
+.doctor-panel-heading h3 i {
+    color:#83e5ff;
+    margin-right:7px;
+}
+.doctor-required {
+    color:#d8edff;
+    font-size:10px;
+}
+.doctor-form-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
+}
+.doctor-field {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+.doctor-field label {
+    color:#e4f3ff;
+    font-size:11px;
+    font-weight:700;
+}
+.doctor-field label span {
+    color:#ffb8c2;
+}
+.doctor-field input {
+    width:100%;
+    box-sizing:border-box;
+    padding:12px 13px;
+    color:#fff;
+    background:rgba(5,35,79,.38);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:9px;
+    outline:none;
+    font-size:12px;
+}
+.doctor-field input:focus {
+    border-color:#65dfff;
+    box-shadow:0 0 0 3px rgba(42,188,255,.12);
+}
+.doctor-field input::placeholder {
+    color:#c1d9ec;
+}
+.doctor-field input[type="number"] {
+    color-scheme:dark;
+}
+.doctor-form-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+}
+.doctor-reset-btn {
+    padding:10px 17px;
+    color:#fff;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:9px;
+    font-size:12px;
+    cursor:pointer;
+}
+.doctor-table-wrapper {
+    width:100%;
+    overflow-x:auto;
+}
+.doctor-table {
+    width:100%;
+    min-width:900px;
+    border-collapse:collapse;
+    color:#f2f8ff;
+}
+.doctor-table th {
+    padding:14px 12px;
+    text-align:left;
+    font-size:10px;
+    color:#9ee8ff;
+    background:rgba(0,34,78,.3);
+    border-bottom:1px solid rgba(255,255,255,.2);
+}
+.doctor-table td {
+    padding:13px 12px;
+    font-size:11px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+}
+.doctor-table tbody tr:hover {
+    background:rgba(255,255,255,.07);
+}
+.doctor-name {
+    font-weight:700;
+    white-space:nowrap;
+}
+.doctor-table-avatar {
+    width:30px;
+    height:30px;
+    display:inline-grid;
+    place-items:center;
+    margin-right:7px;
+    color:#91eaff;
+    background:rgba(36,169,255,.2);
+    border-radius:50%;
+}
+.doctor-status {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:700;
+}
+.doctor-status.active {
+    color:#8dffd1;
+    background:rgba(30,210,140,.15);
+}
+.doctor-status.inactive {
+    color:#ffc0c8;
+    background:rgba(255,90,110,.15);
+}
+.doctor-empty {
+    padding:35px 10px;
+    text-align:center;
+    color:#d5ebfa;
+}
+.doctor-empty i {
+    color:#80dfff;
+    font-size:29px;
+}
+.doctor-empty h4 {
+    margin:12px 0 5px;
+    font-size:14px;
+}
+.doctor-empty p {
+    font-size:11px;
+    margin:0;
+}
+.doctor-footer {
+    padding-top:13px;
+    color:#c5e1f4;
+    font-size:10px;
+}
+@media(max-width:700px) {
+    .doctor-header {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .doctor-form-grid {
+        grid-template-columns:1fr;
+    }
+    .doctor-panel {
+        padding:15px;
+    }
+    .doctor-panel-heading {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+</style>
+{% endblock %}

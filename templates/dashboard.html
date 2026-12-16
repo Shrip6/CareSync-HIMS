@@ -1,0 +1,545 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CareSync HIMS{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <span class="dashboard-eyebrow">HOSPITAL OVERVIEW</span>
+        <h1>Dashboard</h1>
+        <p>Welcome back, {{ current_user.full_name }}. Here's your hospital overview.</p>
+    </div>
+
+    <div class="dashboard-date">
+        <i class="fa-regular fa-calendar"></i>
+        <span id="currentDate"></span>
+    </div>
+</div>
+
+<!-- STATISTICS -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-hospital-user"></i>
+        </div>
+        <div class="stat-info">
+            <span>Total Patients</span>
+            <h2>{{ stats.total_patients }}</h2>
+            <small>Registered patients</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon cyan">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <span>Today's Appointments</span>
+            <h2>{{ stats.today_appointments }}</h2>
+            <small>Non-cancelled appointments</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="fa-solid fa-bed-pulse"></i>
+        </div>
+        <div class="stat-info">
+            <span>Occupied Beds</span>
+            <h2>{{ stats.occupied_beds }}</h2>
+            <small>Out of {{ stats.total_beds }} beds</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="stat-info">
+            <span>Revenue Collected</span>
+            <h2>₹{{ "%.2f"|format(stats.revenue_collected) }}</h2>
+            <small>Actual payments received</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- MAIN DASHBOARD GRID -->
+
+<div class="dashboard-grid">
+
+    <div class="dashboard-panel bed-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Bed Availability</h3>
+                <p>Current bed inventory status</p>
+            </div>
+            <i class="fa-solid fa-bed"></i>
+        </div>
+
+        <div class="bed-summary">
+            <div class="bed-number">
+                <strong>{{ stats.available_beds }}</strong>
+                <span>Available</span>
+            </div>
+
+            <div class="bed-number">
+                <strong>{{ stats.occupied_beds }}</strong>
+                <span>Occupied</span>
+            </div>
+
+            <div class="bed-number">
+                <strong>{{ stats.total_beds }}</strong>
+                <span>Total Beds</span>
+            </div>
+        </div>
+
+        {% if stats.total_beds > 0 %}
+            <div class="bed-progress">
+                <div class="bed-progress-fill"
+                     style="width: {{ (stats.occupied_beds / stats.total_beds * 100)|round(1) }}%">
+                </div>
+            </div>
+            <small class="progress-label">
+                {{ ((stats.occupied_beds / stats.total_beds) * 100)|round(1) }}% bed occupancy
+            </small>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-bed"></i>
+                <p>No bed inventory has been configured.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-panel activity-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Activities</h3>
+                <p>Latest registered records</p>
+            </div>
+            <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+
+        {% if recent_activities %}
+            <div class="activity-list">
+                {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if activity.activity_type == 'Patient Registered' %}
+                            <i class="fa-solid fa-user-plus"></i>
+                        {% else %}
+                            <i class="fa-solid fa-calendar-check"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="activity-details">
+                        <strong>{{ activity.activity_type }}</strong>
+                        <p>{{ activity.description }}</p>
+                        <small>{{ activity.reference }} · {{ activity.activity_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-inbox"></i>
+                <p>No recent activities found.</p>
+                <small>New patient and appointment records will appear here.</small>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- QUICK ACTIONS -->
+
+<div class="quick-section">
+    <div class="section-heading">
+        <div>
+            <h3>Quick Overview</h3>
+            <p>Hospital management modules</p>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+
+        <div class="quick-card">
+            <i class="fa-solid fa-user-plus"></i>
+            <strong>Patients</strong>
+            <span>{{ stats.total_patients }} registered</span>
+        </div>
+
+        <div class="quick-card">
+            <i class="fa-solid fa-calendar-days"></i>
+            <strong>Appointments</strong>
+            <span>{{ stats.today_appointments }} today</span>
+        </div>
+
+        <div class="quick-card">
+            <i class="fa-solid fa-bed"></i>
+            <strong>Bed Inventory</strong>
+            <span>{{ stats.available_beds }} available</span>
+        </div>
+
+        <div class="quick-card">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+            <strong>Payments</strong>
+            <span>₹{{ "%.2f"|format(stats.revenue_collected) }} collected</span>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.dashboard-eyebrow {
+    color: #82e8ff;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.dashboard-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 5px 0;
+}
+
+.dashboard-header p,
+.panel-heading p,
+.section-heading p {
+    color: #c7e5fa;
+    font-size: 12px;
+    margin: 0;
+}
+
+.dashboard-date {
+    padding: 11px 15px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 11px;
+    font-size: 12px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    min-width: 0;
+    padding: 20px 15px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(218,242,255,.16);
+    border: 1px solid rgba(255,255,255,.27);
+    border-radius: 17px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 9px 25px rgba(0,0,0,.13);
+    transition: .25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: #75dcff;
+}
+
+.stat-icon {
+    width: 47px;
+    height: 47px;
+    min-width: 47px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 19px;
+}
+
+.stat-icon.blue { background: rgba(61,151,255,.28); color: #8ec9ff; }
+.stat-icon.cyan { background: rgba(0,218,230,.2); color: #70f5f5; }
+.stat-icon.green { background: rgba(26,224,155,.2); color: #75ffc7; }
+.stat-icon.purple { background: rgba(176,116,255,.23); color: #d5aaff; }
+
+.stat-info {
+    min-width: 0;
+}
+
+.stat-info span {
+    display: block;
+    color: #d6ecff;
+    font-size: 11px;
+}
+
+.stat-info h2 {
+    margin: 5px 0;
+    font-size: clamp(19px, 2vw, 25px);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.stat-info small {
+    color: #b7d9ef;
+    font-size: 10px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 18px;
+    margin-bottom: 23px;
+}
+
+.dashboard-panel {
+    min-width: 0;
+    padding: 21px;
+    background: rgba(220,243,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 17px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 9px 25px rgba(0,0,0,.12);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.panel-heading h3,
+.section-heading h3 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.panel-heading > i {
+    font-size: 21px;
+    color: #75e2ff;
+}
+
+.bed-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    text-align: center;
+}
+
+.bed-number {
+    padding: 16px 5px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+}
+
+.bed-number strong {
+    display: block;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.bed-number span {
+    display: block;
+    color: #c9e5f8;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.bed-progress {
+    height: 9px;
+    margin-top: 24px;
+    background: rgba(255,255,255,.16);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bed-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#00e2d0,#48aaff);
+    border-radius: 20px;
+}
+
+.progress-label {
+    display: block;
+    margin-top: 9px;
+    color: #c9e5f8;
+    font-size: 11px;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    display: grid;
+    place-items: center;
+    color: #8eeaff;
+    background: rgba(30,177,255,.18);
+    border-radius: 10px;
+}
+
+.activity-details strong {
+    font-size: 12px;
+}
+
+.activity-details p {
+    margin: 3px 0;
+    color: #e1f1ff;
+    font-size: 11px;
+}
+
+.activity-details small {
+    color: #b7d9ef;
+    font-size: 10px;
+}
+
+.empty-state {
+    padding: 24px 10px;
+    text-align: center;
+    color: #cce6f8;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 27px;
+    color: #80dfff;
+}
+
+.empty-state p {
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.empty-state small {
+    font-size: 10px;
+}
+
+.quick-section {
+    margin-top: 10px;
+}
+
+.section-heading {
+    margin-bottom: 14px;
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.quick-card {
+    min-width: 0;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(220,243,255,.13);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 15px;
+    backdrop-filter: blur(15px);
+    transition: .25s;
+}
+
+.quick-card:hover {
+    transform: translateY(-3px);
+    background: rgba(220,243,255,.2);
+}
+
+.quick-card i {
+    color: #76e5ff;
+    font-size: 21px;
+}
+
+.quick-card strong {
+    font-size: 12px;
+}
+
+.quick-card span {
+    color: #c6e4f8;
+    font-size: 10px;
+}
+
+@media (max-width: 1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 420px) {
+    .stats-grid,
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dateElement = document.getElementById("currentDate");
+
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+});
+</script>
+{% endblock %}
+

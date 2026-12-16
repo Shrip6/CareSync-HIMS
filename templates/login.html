@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIMS | Secure Staff Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+<div class="login-screen">
+
+    <div class="login-overlay"></div>
+
+    <!-- TOP BRAND -->
+    <header class="login-topbar">
+        <a href="#" class="login-brand">
+            <div class="login-brand-icon">✚</div>
+            <div>
+                <h1>HIMS<span>.</span></h1>
+                <p>Hospital Information Management System</p>
+            </div>
+        </a>
+
+        <div class="top-security">
+            <span class="online-dot"></span>
+            Secure Staff Portal
+        </div>
+    </header>
+
+    <main class="login-content">
+
+        <!-- LEFT HERO -->
+        <section class="login-hero">
+
+            <div class="hero-label">
+                <span>✦</span> ADVANCED HEALTHCARE TECHNOLOGY
+            </div>
+
+            <h2>
+                Healthcare<br>
+                <span>Made Smarter.</span>
+            </h2>
+
+            <p class="hero-description">
+                One intelligent platform to manage patients,
+                doctors, appointments and hospital operations
+                with confidence.
+            </p>
+
+            <div class="hero-divider"></div>
+
+            <div class="hero-features">
+                <div class="hero-feature">
+                    <span class="feature-icon">✚</span>
+                    <div>
+                        <strong>Patient First</strong>
+                        <small>Organized patient management</small>
+                    </div>
+                </div>
+
+                <div class="hero-feature">
+                    <span class="feature-icon">⌁</span>
+                    <div>
+                        <strong>Smart Operations</strong>
+                        <small>Connected hospital workflows</small>
+                    </div>
+                </div>
+
+                <div class="hero-feature">
+                    <span class="feature-icon">♧</span>
+                    <div>
+                        <strong>Secure Access</strong>
+                        <small>Role-based staff access</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-bottom-text">
+                ADVANCED. SECURE. RELIABLE.
+            </div>
+
+        </section>
+
+        <!-- RIGHT LOGIN PANEL -->
+        <section class="login-panel">
+
+            <div class="panel-glow"></div>
+
+            <div class="panel-content">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">✚</div>
+                    <span>STAFF AUTHENTICATION</span>
+                </div>
+
+                <h2>Welcome Back</h2>
+
+                <p class="panel-subtitle">
+                    Sign in to continue to your HIMS workspace.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('login') }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="login-field">
+                        <label for="username">USERNAME OR EMAIL</label>
+
+                        <div class="input-shell">
+                            <span class="input-icon">♙</span>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Enter your username or email"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">PASSWORD</label>
+
+                        <div class="input-shell">
+                            <span class="input-icon">♧</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button type="button"
+                                    id="togglePassword"
+                                    class="password-toggle">
+                                SHOW
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-submit">
+                        <span>Sign In to Dashboard</span>
+                        <span class="submit-arrow">→</span>
+                    </button>
+
+                </form>
+
+                <div class="panel-security">
+                    <span class="security-check">✓</span>
+                    Your session is protected with secure authentication.
+                </div>
+
+                <div class="panel-footer">
+                    <span>HIMS PORTAL</span>
+                    <span>•</span>
+                    <span>AUTHORIZED STAFF ONLY</span>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="login-copyright">
+        © 2026 Hospital Information Management System
+        <span>Designed for smarter healthcare.</span>
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>
+
+

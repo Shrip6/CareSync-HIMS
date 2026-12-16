@@ -1,0 +1,481 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="appointment-page">
+
+    <div class="appointment-header">
+        <div>
+            <span class="appointment-tag">HOSPITAL MANAGEMENT</span>
+            <h1>Appointments</h1>
+            <p>Manage patient appointments and doctor schedules.</p>
+        </div>
+
+        <div class="appointment-total">
+            <i class="fa-solid fa-calendar-check"></i>
+            <div>
+                <strong>{{ appointments|length }}</strong>
+                <span>Total Appointments</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOK APPOINTMENT -->
+    <div class="appointment-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fa-solid fa-calendar-plus"></i>
+            </div>
+            <div>
+                <h2>Book New Appointment</h2>
+                <p>Enter patient and appointment details.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('appointments') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="appointment-form-grid">
+
+                <div class="appointment-field">
+                    <label>Patient <span>*</span></label>
+                    <select name="patient_id" required>
+                        <option value="">Select Patient</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">
+                            {{ patient.full_name }} ({{ patient.uhid }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="appointment-field">
+                    <label>Doctor <span>*</span></label>
+                    <select name="doctor_id" id="doctor_id" required>
+                        <option value="">Select Doctor</option>
+                        {% for doctor in doctors %}
+                        <option value="{{ doctor.id }}">
+                            {{ doctor.full_name }} - {{ doctor.department }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="appointment-field">
+                    <label>Appointment Date <span>*</span></label>
+                    <input type="date" name="appointment_date"
+                           min="{{ today }}" required>
+                </div>
+
+                <div class="appointment-field">
+                    <label>Appointment Time <span>*</span></label>
+                    <input type="time" name="appointment_time" required>
+                </div>
+
+                <div class="appointment-field full-width">
+                    <label>Reason for Visit <span>*</span></label>
+                    <textarea name="reason" rows="3"
+                              placeholder="Enter reason for appointment..."
+                              required></textarea>
+                </div>
+
+            </div>
+
+            <div class="appointment-form-footer">
+                <button type="reset" class="appointment-reset">
+                    Reset
+                </button>
+
+                <button type="submit" class="appointment-submit">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Book Appointment
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- APPOINTMENT LIST -->
+    <div class="appointment-card appointment-list-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+                <h2>Appointment Records</h2>
+                <p>Appointments stored in your database.</p>
+            </div>
+        </div>
+
+        <div class="appointment-table-wrapper">
+            <table class="appointment-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>UHID</th>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Date & Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>#{{ appointment.id }}</td>
+                        <td>{{ appointment.patient_name }}</td>
+                        <td>{{ appointment.uhid }}</td>
+                        <td>{{ appointment.doctor_name }}</td>
+                        <td>{{ appointment.department }}</td>
+                        <td>
+                            {{ appointment.appointment_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </td>
+                        <td>{{ appointment.reason }}</td>
+                        <td>
+                            <span class="appointment-status status-{{ appointment.status|lower|replace('-', '') }}">
+                                {{ appointment.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="appointment-empty">
+                            <i class="fa-regular fa-calendar-xmark"></i>
+                            <h3>No Appointments Found</h3>
+                            <p>Book an appointment to see records here.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+.appointment-page {
+    padding: 25px 10px 40px;
+    color: #ffffff;
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.appointment-tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #8de5ff;
+    font-weight: 700;
+}
+
+.appointment-header h1 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 8px 0;
+}
+
+.appointment-header p {
+    color: rgba(255,255,255,.75);
+    margin: 0;
+}
+
+.appointment-total {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 24px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 16px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(15px);
+}
+
+.appointment-total > i {
+    font-size: 25px;
+    color: #83e3ff;
+}
+
+.appointment-total strong,
+.appointment-total span {
+    display: block;
+}
+
+.appointment-total strong {
+    font-size: 24px;
+}
+
+.appointment-total span {
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+}
+
+.appointment-card {
+    padding: 27px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255,255,255,.19);
+    border-radius: 20px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0,20,50,.13);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.section-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(90,210,255,.18);
+    color: #8de5ff;
+    font-size: 19px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    margin: 0 0 5px;
+    font-weight: 700;
+}
+
+.section-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+}
+
+.appointment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.appointment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.appointment-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.appointment-field label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.appointment-field label span {
+    color: #ffb0b0;
+}
+
+.appointment-field input,
+.appointment-field select,
+.appointment-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    color: #ffffff;
+    background: rgba(255,255,255,.11);
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 11px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.appointment-field input:focus,
+.appointment-field select:focus,
+.appointment-field textarea:focus {
+    border-color: #7ee0ff;
+    box-shadow: 0 0 0 3px rgba(126,224,255,.13);
+}
+
+.appointment-field input::placeholder,
+.appointment-field textarea::placeholder {
+    color: rgba(255,255,255,.55);
+}
+
+.appointment-field select option {
+    color: #172c42;
+    background: #ffffff;
+}
+
+.appointment-field input[type="date"],
+.appointment-field input[type="time"] {
+    color-scheme: dark;
+}
+
+.appointment-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+.appointment-reset,
+.appointment-submit {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 650;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.appointment-reset {
+    color: #ffffff;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.25);
+}
+
+.appointment-submit {
+    color: #073653;
+    background: linear-gradient(120deg,#8de5ff,#b6f3ed);
+    border: none;
+}
+
+.appointment-submit:hover {
+    transform: translateY(-2px);
+}
+
+.appointment-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.appointment-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.appointment-table th {
+    padding: 15px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #a8eaff;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+}
+
+.appointment-table td {
+    padding: 16px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,.9);
+    border-bottom: 1px solid rgba(255,255,255,.10);
+}
+
+.appointment-table tbody tr:hover {
+    background: rgba(255,255,255,.06);
+}
+
+.appointment-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(255,255,255,.15);
+}
+
+.status-booked {
+    color: #ffe59b;
+    background: rgba(255,205,80,.15);
+}
+
+.status-confirmed {
+    color: #a8eaff;
+    background: rgba(80,190,255,.16);
+}
+
+.status-checkedin {
+    color: #b8f5d1;
+    background: rgba(70,220,140,.15);
+}
+
+.status-completed {
+    color: #b8f5d1;
+    background: rgba(70,220,140,.15);
+}
+
+.status-cancelled {
+    color: #ffb6b6;
+    background: rgba(255,80,80,.15);
+}
+
+.appointment-empty {
+    text-align: center !important;
+    padding: 45px 15px !important;
+}
+
+.appointment-empty i {
+    font-size: 34px;
+    color: #9cdef8;
+}
+
+.appointment-empty h3 {
+    margin: 12px 0 6px;
+    font-size: 16px;
+}
+
+.appointment-empty p {
+    color: rgba(255,255,255,.65);
+}
+
+@media(max-width:700px) {
+    .appointment-page {
+        padding: 15px 0;
+    }
+
+    .appointment-card {
+        padding: 18px;
+    }
+
+    .appointment-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .appointment-field.full-width {
+        grid-column: auto;
+    }
+
+    .appointment-header h1 {
+        font-size: 25px;
+    }
+
+    .appointment-form-footer {
+        flex-wrap: wrap;
+    }
+}
+
+</style>
+
+{% endblock %}

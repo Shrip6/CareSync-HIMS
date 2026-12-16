@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+
+{% block title %}Billing | CareSync HIMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .billing-page {
+        color: #fff;
+        padding-bottom: 30px;
+    }
+
+    .billing-page .page-subtitle {
+        color: #d7eaff;
+    }
+
+    .billing-page .billing-card {
+        background: rgba(255,255,255,0.13);
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 18px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        color: #fff;
+        overflow: hidden;
+    }
+
+    .billing-page .card-body {
+        padding: 24px;
+    }
+
+    .billing-page .section-heading {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #fff;
+    }
+
+    .billing-page .form-label {
+        color: #f0f7ff;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .billing-page .form-control,
+    .billing-page .form-select {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.28);
+        color: #fff;
+        border-radius: 10px;
+        padding: 11px 13px;
+    }
+
+    .billing-page .form-control::placeholder {
+        color: rgba(255,255,255,0.65);
+    }
+
+    .billing-page .form-control:focus,
+    .billing-page .form-select:focus {
+        background: rgba(255,255,255,0.18);
+        border-color: #7dd3fc;
+        color: #fff;
+        box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+    }
+
+    .billing-page .form-select option {
+        background: #fff;
+        color: #172b4d;
+    }
+
+    .billing-page .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #fff;
+        --bs-table-hover-bg: rgba(255,255,255,0.08);
+        --bs-table-hover-color: #fff;
+        margin-bottom: 0;
+    }
+
+    .billing-page .table th {
+        color: #d9edff;
+        font-size: 13px;
+        white-space: nowrap;
+        border-bottom: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .billing-page .table td {
+        color: #fff;
+        font-size: 13px;
+        border-color: rgba(255,255,255,0.12);
+        vertical-align: middle;
+    }
+
+    .billing-page .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        color: #e5f2ff;
+    }
+
+    .billing-page .grand-total {
+        font-size: 20px;
+        font-weight: 800;
+        border-top: 1px solid rgba(255,255,255,0.25);
+        margin-top: 8px;
+        padding-top: 15px;
+    }
+
+    .billing-page .page-badge {
+        background: rgba(59,130,246,0.25);
+        border: 1px solid rgba(147,197,253,0.4);
+        color: #fff;
+        padding: 10px 15px;
+        border-radius: 10px;
+    }
+
+    .billing-page .item-row {
+        border: 1px solid rgba(255,255,255,0.17);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 12px;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .billing-page .btn {
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    @media(max-width: 768px) {
+        .billing-page .card-body {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid py-3 billing-page">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Billing Management</h2>
+            <p class="page-subtitle mb-0">
+                Generate and manage patient bills
+            </p>
+        </div>
+
+        <span class="page-badge">
+            <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+            Hospital Billing
+        </span>
+    </div>
+
+
+    <!-- CREATE BILL -->
+    <div class="billing-card mb-4">
+        <div class="card-body">
+
+            <h5 class="section-heading">
+                <i class="fa-solid fa-file-circle-plus me-2"></i>
+                Create New Bill
+            </h5>
+
+            <form method="POST" action="{{ url_for('billing') }}" id="billingForm">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Select Patient *</label>
+                        <select name="patient_id" id="patientSelect"
+                                class="form-select" required>
+                            <option value="">Select Patient</option>
+                            {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.full_name }} ({{ patient.uhid }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Bill Type *</label>
+                        <select name="bill_type" id="billType"
+                                class="form-select" required>
+                            <option value="">Select Bill Type</option>
+                            <option value="OPD">OPD</option>
+                            <option value="IPD">IPD</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6" id="appointmentField" style="display:none;">
+                        <label class="form-label">Select Appointment *</label>
+                        <select name="appointment_id" id="appointmentSelect"
+                                class="form-select">
+                            <option value="">Select Appointment</option>
+                            {% for appointment in appointments %}
+                                <option value="{{ appointment.id }}"
+                                        data-patient-id="{{ appointment.patient_id }}">
+                                    {{ appointment.patient_name }} -
+                                    {{ appointment.doctor_name }} -
+                                    {{ appointment.appointment_at }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6" id="admissionField" style="display:none;">
+                        <label class="form-label">Select Admission *</label>
+                        <select name="admission_id" id="admissionSelect"
+                                class="form-select">
+                            <option value="">Select Admission</option>
+                            {% for admission in active_admissions %}
+                                <option value="{{ admission.id }}"
+                                        data-patient-id="{{ admission.patient_id }}">
+                                    {{ admission.patient_name }} -
+                                    {{ admission.doctor_name }} -
+                                    {{ admission.admission_at }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <!-- BILL ITEMS -->
+                <h6 class="section-heading">
+                    <i class="fa-solid fa-list me-2"></i>
+                    Bill Items
+                </h6>
+
+                <div id="billItemsContainer">
+
+                    <div class="item-row">
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-2">
+                                <label class="form-label">Item Type</label>
+                                <select name="item_type[]" class="form-select" required>
+                                    <option value="Consultation">Consultation</option>
+                                    <option value="Room">Room</option>
+                                    <option value="Procedure">Procedure</option>
+                                    <option value="Lab">Lab</option>
+                                    <option value="Pharmacy">Pharmacy</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Description</label>
+                                <input type="text" name="description[]"
+                                       class="form-control"
+                                       placeholder="Enter item description" required>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="quantity[]"
+                                       class="form-control quantity-input"
+                                       min="0.01" step="0.01" value="1" required>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">Unit Price (₹)</label>
+                                <input type="number" name="unit_price[]"
+                                       class="form-control price-input"
+                                       min="0" step="0.01"
+                                       placeholder="0.00" required>
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="button"
+                                        class="btn btn-outline-danger w-100 remove-item"
+                                        disabled>
+                                    <i class="fa-solid fa-trash"></i> Remove
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="button" class="btn btn-outline-light mb-4"
+                        id="addItemButton">
+                    <i class="fa-solid fa-plus me-1"></i> Add Another Item
+                </button>
+
+
+                <!-- BILL TOTALS -->
+                <div class="row justify-content-end">
+                    <div class="col-md-5 col-lg-4">
+
+                        <div class="billing-card">
+                            <div class="card-body">
+
+                                <h6 class="section-heading">Bill Summary</h6>
+
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <strong>₹<span id="subtotalDisplay">0.00</span></strong>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Discount (₹)</label>
+                                    <input type="number" name="discount"
+                                           id="discountInput"
+                                           class="form-control"
+                                           min="0" step="0.01" value="0">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tax (₹)</label>
+                                    <input type="number" name="tax"
+                                           id="taxInput"
+                                           class="form-control"
+                                           min="0" step="0.01" value="0">
+                                </div>
+
+                                <div class="summary-row grand-total">
+                                    <span>Grand Total</span>
+                                    <strong>₹<span id="grandTotalDisplay">0.00</span></strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fa-solid fa-file-invoice me-2"></i>
+                        Generate Bill
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- BILL RECORDS -->
+    <div class="billing-card">
+        <div class="card-body">
+
+            <h5 class="section-heading">
+                <i class="fa-solid fa-receipt me-2"></i>
+                Billing Records
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Bill Number</th>
+                            <th>Patient</th>
+                            <th>UHID</th>
+                            <th>Type</th>
+                            <th>Subtotal</th>
+                            <th>Discount</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for bill in bills %}
+                        <tr>
+                            <td>{{ bill.bill_number }}</td>
+                            <td>{{ bill.patient_name }}</td>
+                            <td>{{ bill.uhid }}</td>
+                            <td>{{ bill.bill_type }}</td>
+                            <td>₹{{ bill.subtotal }}</td>
+                            <td>₹{{ bill.discount }}</td>
+                            <td>₹{{ bill.tax }}</td>
+                            <td>₹{{ bill.grand_total }}</td>
+                            <td>₹{{ bill.paid_amount }}</td>
+                            <td>₹{{ bill.balance }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if bill.payment_status == 'Paid' %}bg-success
+                                    {% elif bill.payment_status == 'Partial' %}bg-warning text-dark
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ bill.payment_status or 'Unpaid' }}
+                                </span>
+                            </td>
+                            <td>{{ bill.created_at }}</td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="12">
+                                <small class="text-info fw-bold">Bill Items:</small>
+                                {% for item in bill_items %}
+                                    {% if item.bill_id == bill.id %}
+                                        <span class="d-inline-block me-3">
+                                            {{ item.item_type }}: {{ item.description }}
+                                            ({{ item.quantity }} × ₹{{ item.unit_price }})
+                                            = ₹{{ item.line_total }}
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="12" class="text-center py-4">
+                                No billing records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const billType = document.getElementById("billType");
+    const patientSelect = document.getElementById("patientSelect");
+    const appointmentField = document.getElementById("appointmentField");
+    const admissionField = document.getElementById("admissionField");
+    const appointmentSelect = document.getElementById("appointmentSelect");
+    const admissionSelect = document.getElementById("admissionSelect");
+
+    function filterRelatedRecords() {
+        const patientId = patientSelect.value;
+
+        [appointmentSelect, admissionSelect].forEach(select => {
+            Array.from(select.options).forEach(option => {
+                if (!option.value) return;
+                option.hidden = patientId && option.dataset.patientId !== patientId;
+            });
+            select.value = "";
+        });
+    }
+
+    function updateBillTypeFields() {
+        appointmentField.style.display =
+            billType.value === "OPD" ? "block" : "none";
+
+        admissionField.style.display =
+            billType.value === "IPD" ? "block" : "none";
+
+        appointmentSelect.required = billType.value === "OPD";
+        admissionSelect.required = billType.value === "IPD";
+
+        filterRelatedRecords();
+    }
+
+    billType.addEventListener("change", updateBillTypeFields);
+    patientSelect.addEventListener("change", filterRelatedRecords);
+
+    const container = document.getElementById("billItemsContainer");
+    const addButton = document.getElementById("addItemButton");
+
+    function updateRemoveButtons() {
+        const rows = container.querySelectorAll(".item-row");
+        rows.forEach(row => {
+            row.querySelector(".remove-item").disabled = rows.length === 1;
+        });
+    }
+
+    function calculateTotal() {
+        let subtotal = 0;
+
+        container.querySelectorAll(".item-row").forEach(row => {
+            const quantity = parseFloat(row.querySelector(".quantity-input").value) || 0;
+            const price = parseFloat(row.querySelector(".price-input").value) || 0;
+            subtotal += quantity * price;
+        });
+
+        const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+        const tax = parseFloat(document.getElementById("taxInput").value) || 0;
+
+        document.getElementById("subtotalDisplay").textContent = subtotal.toFixed(2);
+        document.getElementById("grandTotalDisplay").textContent =
+            Math.max(0, subtotal - discount + tax).toFixed(2);
+    }
+
+    addButton.addEventListener("click", function () {
+        const firstRow = container.querySelector(".item-row");
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelectorAll("input").forEach(input => {
+            if (input.name === "quantity[]") {
+                input.value = "1";
+            } else {
+                input.value = "";
+            }
+        });
+
+        newRow.querySelector("select").selectedIndex = 0;
+        container.appendChild(newRow);
+        updateRemoveButtons();
+        calculateTotal();
+    });
+
+    container.addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".remove-item");
+
+        if (removeButton && container.querySelectorAll(".item-row").length > 1) {
+            removeButton.closest(".item-row").remove();
+            updateRemoveButtons();
+            calculateTotal();
+        }
+    });
+
+    container.addEventListener("input", calculateTotal);
+    document.getElementById("discountInput").addEventListener("input", calculateTotal);
+    document.getElementById("taxInput").addEventListener("input", calculateTotal);
+
+    updateRemoveButtons();
+    calculateTotal();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,483 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patients | CareSync HIMS{% endblock %}
+
+{% block content %}
+
+<div class="patient-header">
+    <div>
+        <span class="patient-eyebrow">PATIENT MANAGEMENT</span>
+        <h1>Patients</h1>
+        <p>Register and manage hospital patient records.</p>
+    </div>
+
+    <button class="patient-primary-btn" type="button"
+            onclick="document.getElementById('patientForm').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-user-plus"></i> Register Patient
+    </button>
+</div>
+
+<!-- PATIENT SUMMARY -->
+
+<div class="patient-summary-grid">
+    <div class="patient-summary-card">
+        <i class="fa-solid fa-hospital-user"></i>
+        <div>
+            <span>Total Registered Patients</span>
+            <h2>{{ patients|length }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- REGISTRATION FORM -->
+
+<div class="patient-panel" id="patientForm">
+
+    <div class="patient-panel-heading">
+        <div>
+            <h3><i class="fa-solid fa-user-plus"></i> New Patient Registration</h3>
+            <p>Enter the patient's details below.</p>
+        </div>
+        <span class="required-note">* Required fields</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('patients') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="patient-form-grid">
+
+            <div class="patient-field">
+                <label>Full Name <span>*</span></label>
+                <input type="text" name="full_name" maxlength="150"
+                       placeholder="Enter full name" required>
+            </div>
+
+            <div class="patient-field">
+                <label>Date of Birth</label>
+                <input type="date" name="date_of_birth"
+                       max="{{ today }}">
+            </div>
+
+            <div class="patient-field">
+                <label>Gender <span>*</span></label>
+                <select name="gender" required>
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+            </div>
+
+            <div class="patient-field">
+                <label>Phone Number <span>*</span></label>
+                <input type="tel" name="phone" maxlength="20"
+                       placeholder="Enter phone number" required>
+            </div>
+
+            <div class="patient-field full-width">
+                <label>Address</label>
+                <textarea name="address" rows="2"
+                          placeholder="Enter complete address"></textarea>
+            </div>
+
+            <div class="patient-field">
+                <label>Emergency Contact Name</label>
+                <input type="text" name="emergency_contact_name"
+                       maxlength="120" placeholder="Contact person name">
+            </div>
+
+            <div class="patient-field">
+                <label>Emergency Contact Phone</label>
+                <input type="tel" name="emergency_contact_phone"
+                       maxlength="20" placeholder="Contact phone">
+            </div>
+
+            <div class="patient-field">
+                <label>Relationship</label>
+                <input type="text" name="emergency_contact_relation"
+                       maxlength="50" placeholder="e.g. Parent, Spouse">
+            </div>
+
+        </div>
+
+        <div class="patient-form-actions">
+            <button type="reset" class="patient-reset-btn">Clear Form</button>
+            <button type="submit" class="patient-primary-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Register Patient
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- PATIENT RECORDS -->
+
+<div class="patient-panel records-panel">
+
+    <div class="patient-panel-heading records-heading">
+        <div>
+            <h3><i class="fa-solid fa-users"></i> Patient Records</h3>
+            <p>Records retrieved directly from the database.</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('patients') }}" class="patient-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" value="{{ search_query }}"
+                   placeholder="Search name, UHID or phone...">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="patient-table-wrapper">
+        <table class="patient-table">
+            <thead>
+                <tr>
+                    <th>UHID</th>
+                    <th>Patient Name</th>
+                    <th>Date of Birth</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Registration Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td><span class="uhid-badge">{{ patient.uhid }}</span></td>
+                    <td class="patient-name">{{ patient.full_name }}</td>
+                    <td>
+                        {{ patient.date_of_birth.strftime('%d %b %Y')
+                           if patient.date_of_birth else '—' }}
+                    </td>
+                    <td>{{ patient.gender }}</td>
+                    <td>{{ patient.phone }}</td>
+                    <td>{{ patient.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="patient-empty">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <h4>No Patient Records Found</h4>
+                            <p>
+                                {% if search_query %}
+                                    No records match your search.
+                                {% else %}
+                                    No patients have been registered yet.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="patient-record-footer">
+        Showing {{ patients|length }} matching record(s)
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.patient-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:22px;
+}
+.patient-eyebrow {
+    color:#82e8ff;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+}
+.patient-header h1 {
+    font-size:29px;
+    font-weight:800;
+    margin:5px 0;
+}
+.patient-header p,
+.patient-panel-heading p {
+    color:#c7e5fa;
+    font-size:12px;
+    margin:0;
+}
+.patient-primary-btn {
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:10px;
+    padding:11px 17px;
+    color:#fff;
+    background:linear-gradient(110deg,#05bce8,#467bff);
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 5px 18px rgba(0,165,255,.25);
+}
+.patient-primary-btn:hover {
+    filter:brightness(1.12);
+}
+.patient-summary-grid {
+    display:grid;
+    grid-template-columns:minmax(220px, 300px);
+    margin-bottom:20px;
+}
+.patient-summary-card {
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:17px;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:15px;
+    background:rgba(220,243,255,.15);
+    backdrop-filter:blur(18px);
+}
+.patient-summary-card > i {
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    color:#8ceaff;
+    background:rgba(36,169,255,.2);
+    font-size:20px;
+}
+.patient-summary-card span {
+    color:#d3eafa;
+    font-size:11px;
+}
+.patient-summary-card h2 {
+    margin:4px 0 0;
+    font-size:24px;
+    font-weight:800;
+}
+.patient-panel {
+    padding:22px;
+    margin-bottom:20px;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:17px;
+    background:rgba(220,243,255,.14);
+    backdrop-filter:blur(18px);
+    box-shadow:0 9px 25px rgba(0,0,0,.12);
+}
+.patient-panel-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:22px;
+}
+.patient-panel-heading h3 {
+    font-size:16px;
+    font-weight:800;
+    margin:0 0 6px;
+}
+.patient-panel-heading h3 i {
+    color:#83e5ff;
+    margin-right:7px;
+}
+.required-note {
+    font-size:10px;
+    color:#d8edff;
+}
+.patient-form-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
+}
+.patient-field {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+.patient-field.full-width {
+    grid-column:1/-1;
+}
+.patient-field label {
+    color:#e4f3ff;
+    font-size:11px;
+    font-weight:700;
+}
+.patient-field label span {
+    color:#ffb8c2;
+}
+.patient-field input,
+.patient-field select,
+.patient-field textarea {
+    width:100%;
+    box-sizing:border-box;
+    padding:12px 13px;
+    color:#fff;
+    background:rgba(5,35,79,.38);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:9px;
+    outline:none;
+    font-size:12px;
+}
+.patient-field input:focus,
+.patient-field select:focus,
+.patient-field textarea:focus {
+    border-color:#65dfff;
+    box-shadow:0 0 0 3px rgba(42,188,255,.12);
+}
+.patient-field input::placeholder,
+.patient-field textarea::placeholder {
+    color:#c1d9ec;
+}
+.patient-field select option {
+    color:#102d4b;
+}
+.patient-field input[type="date"] {
+    color-scheme:dark;
+}
+.patient-form-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+}
+.patient-reset-btn {
+    padding:10px 17px;
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:9px;
+    color:white;
+    background:rgba(255,255,255,.1);
+    font-size:12px;
+    cursor:pointer;
+}
+.records-panel {
+    overflow:hidden;
+}
+.records-heading {
+    flex-wrap:wrap;
+}
+.patient-search {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:5px 8px;
+    background:rgba(5,35,79,.3);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:10px;
+}
+.patient-search i {
+    color:#8de6ff;
+    padding-left:5px;
+}
+.patient-search input {
+    width:180px;
+    padding:7px 3px;
+    border:0;
+    outline:0;
+    color:#fff;
+    background:transparent;
+    font-size:11px;
+}
+.patient-search input::placeholder {
+    color:#c4ddef;
+}
+.patient-search button {
+    padding:8px 12px;
+    border:0;
+    border-radius:7px;
+    color:#fff;
+    background:#168edc;
+    font-size:11px;
+    cursor:pointer;
+}
+.patient-table-wrapper {
+    width:100%;
+    overflow-x:auto;
+}
+.patient-table {
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+    color:#f2f8ff;
+}
+.patient-table th {
+    padding:14px 12px;
+    text-align:left;
+    font-size:10px;
+    color:#9ee8ff;
+    background:rgba(0,34,78,.3);
+    border-bottom:1px solid rgba(255,255,255,.2);
+}
+.patient-table td {
+    padding:14px 12px;
+    font-size:11px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+}
+.patient-table tbody tr:hover {
+    background:rgba(255,255,255,.07);
+}
+.patient-name {
+    font-weight:700;
+}
+.uhid-badge {
+    padding:5px 8px;
+    color:#a5ecff;
+    background:rgba(0,180,255,.15);
+    border:1px solid rgba(100,220,255,.2);
+    border-radius:6px;
+    font-size:10px;
+}
+.patient-empty {
+    padding:35px 10px;
+    text-align:center;
+    color:#d5ebfa;
+}
+.patient-empty i {
+    color:#80dfff;
+    font-size:29px;
+}
+.patient-empty h4 {
+    margin:12px 0 5px;
+    font-size:14px;
+}
+.patient-empty p {
+    font-size:11px;
+    margin:0;
+}
+.patient-record-footer {
+    padding-top:13px;
+    color:#c5e1f4;
+    font-size:10px;
+}
+@media(max-width:700px) {
+    .patient-header {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .patient-form-grid {
+        grid-template-columns:1fr;
+    }
+    .patient-field.full-width {
+        grid-column:auto;
+    }
+    .patient-panel {
+        padding:15px;
+    }
+    .patient-panel-heading {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .patient-search {
+        width:100%;
+        box-sizing:border-box;
+    }
+    .patient-search input {
+        flex:1;
+        width:auto;
+        min-width:0;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,490 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="consultation-page">
+
+    <!-- HEADER -->
+    <div class="consultation-header">
+        <div>
+            <span class="consultation-tag">HOSPITAL MANAGEMENT</span>
+            <h1>Consultation</h1>
+            <p>Manage patient consultations, diagnosis and prescriptions.</p>
+        </div>
+
+        <div class="consultation-total">
+            <i class="fa-solid fa-stethoscope"></i>
+            <div>
+                <strong>{{ consultations|length }}</strong>
+                <span>Total Consultations</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW CONSULTATION FORM -->
+    <div class="consultation-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fa-solid fa-notes-medical"></i>
+            </div>
+            <div>
+                <h2>New Consultation</h2>
+                <p>Select an appointment and enter consultation details.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('consultation') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="consultation-form-grid">
+
+                <!-- APPOINTMENT -->
+                <div class="consultation-field full-width">
+                    <label>Select Appointment <span>*</span></label>
+
+                    <select name="appointment_id" id="consultation_appointment" required>
+                        <option value="">Select Appointment</option>
+
+                        {% for appointment in available_appointments %}
+                        <option value="{{ appointment.id }}">
+                            #{{ appointment.id }} -
+                            {{ appointment.patient_name }}
+                            ({{ appointment.uhid }}) -
+                            {{ appointment.doctor_name }} -
+                            {{ appointment.appointment_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    {% if not available_appointments %}
+                    <small class="consultation-hint">
+                        No appointments available for consultation.
+                    </small>
+                    {% endif %}
+                </div>
+
+                <!-- SYMPTOMS -->
+                <div class="consultation-field full-width">
+                    <label>Symptoms</label>
+                    <textarea name="symptoms" rows="3"
+                        placeholder="Enter patient's symptoms..."></textarea>
+                </div>
+
+                <!-- DIAGNOSIS -->
+                <div class="consultation-field full-width">
+                    <label>Diagnosis <span>*</span></label>
+                    <textarea name="diagnosis" rows="3"
+                        placeholder="Enter diagnosis..."
+                        required></textarea>
+                </div>
+
+                <!-- NOTES -->
+                <div class="consultation-field">
+                    <label>Clinical Notes</label>
+                    <textarea name="notes" rows="3"
+                        placeholder="Enter clinical notes..."></textarea>
+                </div>
+
+                <!-- ADVICE -->
+                <div class="consultation-field">
+                    <label>Medical Advice</label>
+                    <textarea name="advice" rows="3"
+                        placeholder="Enter medical advice..."></textarea>
+                </div>
+
+                <!-- PRESCRIPTION -->
+                <div class="consultation-field full-width">
+                    <label>Prescription Details</label>
+                    <textarea name="prescription" rows="4"
+                        placeholder="Enter prescription details..."></textarea>
+                    <small class="consultation-hint">
+                        Enter medicine name, dosage and instructions.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="consultation-form-footer">
+                <button type="reset" class="consultation-reset">
+                    Reset
+                </button>
+
+                <button type="submit" class="consultation-submit">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Consultation
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- CONSULTATION RECORDS -->
+    <div class="consultation-card consultation-list-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fa-solid fa-file-medical"></i>
+            </div>
+            <div>
+                <h2>Consultation Records</h2>
+                <p>Saved patient consultation history.</p>
+            </div>
+        </div>
+
+        <div class="consultation-table-wrapper">
+
+            <table class="consultation-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>UHID</th>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Diagnosis</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in consultations %}
+                    <tr>
+                        <td>#{{ item.id }}</td>
+
+                        <td>{{ item.patient_name }}</td>
+
+                        <td>{{ item.uhid }}</td>
+
+                        <td>{{ item.doctor_name }}</td>
+
+                        <td>{{ item.department }}</td>
+
+                        <td class="diagnosis-cell">
+                            {{ item.diagnosis }}
+                        </td>
+
+                        <td>
+                            {% if item.consulted_at %}
+                            {{ item.consulted_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="consultation-empty">
+                            <i class="fa-regular fa-folder-open"></i>
+                            <h3>No Consultations Found</h3>
+                            <p>Saved consultation records will appear here.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+.consultation-page {
+    padding: 25px 10px 40px;
+    color: #ffffff;
+}
+
+.consultation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.consultation-tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #8de5ff;
+    font-weight: 700;
+}
+
+.consultation-header h1 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 8px 0;
+}
+
+.consultation-header p {
+    color: rgba(255,255,255,.75);
+    margin: 0;
+}
+
+.consultation-total {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 24px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 16px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(15px);
+}
+
+.consultation-total > i {
+    font-size: 25px;
+    color: #83e3ff;
+}
+
+.consultation-total strong,
+.consultation-total span {
+    display: block;
+}
+
+.consultation-total strong {
+    font-size: 24px;
+}
+
+.consultation-total span {
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+}
+
+.consultation-card {
+    padding: 27px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255,255,255,.19);
+    border-radius: 20px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0,20,50,.13);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.section-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(90,210,255,.18);
+    color: #8de5ff;
+    font-size: 19px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    margin: 0 0 5px;
+    font-weight: 700;
+}
+
+.section-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+}
+
+.consultation-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.consultation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.consultation-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.consultation-field label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.consultation-field label span {
+    color: #ffb0b0;
+}
+
+.consultation-field input,
+.consultation-field select,
+.consultation-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    color: #ffffff;
+    background: rgba(255,255,255,.11);
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 11px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.consultation-field input:focus,
+.consultation-field select:focus,
+.consultation-field textarea:focus {
+    border-color: #7ee0ff;
+    box-shadow: 0 0 0 3px rgba(126,224,255,.13);
+}
+
+.consultation-field textarea {
+    resize: vertical;
+}
+
+.consultation-field textarea::placeholder {
+    color: rgba(255,255,255,.55);
+}
+
+.consultation-field select option {
+    color: #172c42;
+    background: #ffffff;
+}
+
+.consultation-hint {
+    font-size: 11px;
+    color: rgba(255,255,255,.65);
+}
+
+.consultation-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+.consultation-reset,
+.consultation-submit {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 650;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.consultation-reset {
+    color: #ffffff;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.25);
+}
+
+.consultation-submit {
+    color: #073653;
+    background: linear-gradient(120deg,#8de5ff,#b6f3ed);
+    border: none;
+}
+
+.consultation-submit:hover {
+    transform: translateY(-2px);
+}
+
+.consultation-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.consultation-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.consultation-table th {
+    padding: 15px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #a8eaff;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+}
+
+.consultation-table td {
+    padding: 16px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,.9);
+    border-bottom: 1px solid rgba(255,255,255,.10);
+}
+
+.consultation-table tbody tr:hover {
+    background: rgba(255,255,255,.06);
+}
+
+.diagnosis-cell {
+    max-width: 220px;
+    white-space: normal;
+}
+
+.consultation-empty {
+    text-align: center !important;
+    padding: 45px 15px !important;
+}
+
+.consultation-empty i {
+    font-size: 34px;
+    color: #9cdef8;
+}
+
+.consultation-empty h3 {
+    margin: 12px 0 6px;
+    font-size: 16px;
+}
+
+.consultation-empty p {
+    color: rgba(255,255,255,.65);
+}
+
+@media(max-width:700px) {
+
+    .consultation-page {
+        padding: 15px 0;
+    }
+
+    .consultation-card {
+        padding: 18px;
+    }
+
+    .consultation-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .consultation-field.full-width {
+        grid-column: auto;
+    }
+
+    .consultation-header h1 {
+        font-size: 25px;
+    }
+
+    .consultation-form-footer {
+        flex-wrap: wrap;
+    }
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,623 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports | CareSync HIMS{% endblock %}
+
+{% block extra_css %}
+<style>
+
+<style>
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.reports-header h2 {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.report-subtitle {
+    color: #8b96a8;
+    font-size: 14px;
+}
+
+/* Glassmorphism Cards */
+.report-card {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.10);
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(31, 38, 135, 0.15);
+}
+
+.report-card h6 {
+    color: #778397;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.report-value {
+    font-size: 27px;
+    font-weight: 750;
+    color: #24334b;
+    overflow-wrap: anywhere;
+}
+
+.report-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.icon-blue { background: rgba(71,117,223,.13); color: #4775df; }
+.icon-green { background: rgba(35,155,101,.13); color: #239b65; }
+.icon-purple { background: rgba(132,86,216,.13); color: #8456d8; }
+.icon-orange { background: rgba(225,139,53,.13); color: #e18b35; }
+.icon-red { background: rgba(220,85,85,.13); color: #dc5555; }
+
+.report-section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #26354c;
+    margin-bottom: 18px;
+}
+
+/* Transparent Tables */
+.report-table {
+    margin-bottom: 0;
+    vertical-align: middle;
+    --bs-table-bg: transparent;
+    --bs-table-color: #43516a;
+    --bs-table-hover-bg: rgba(255,255,255,.15);
+}
+
+.report-table th {
+    color: #8792a4;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255,255,255,.45);
+    white-space: nowrap;
+}
+
+.report-table td {
+    color: #43516a;
+    font-size: 13px;
+    padding-top: 13px;
+    padding-bottom: 13px;
+    border-color: rgba(255,255,255,.35);
+}
+
+.status-row {
+    margin-bottom: 17px;
+}
+
+.status-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #59677d;
+    margin-bottom: 7px;
+}
+
+.status-track {
+    height: 8px;
+    background: rgba(130,145,170,.15);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.status-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.fill-blue { background: #5785ed; }
+.fill-green { background: #35b982; }
+.fill-orange { background: #f0a34b; }
+.fill-red { background: #e46b6b; }
+.fill-purple { background: #9670df; }
+
+.empty-report {
+    text-align: center;
+    padding: 25px 10px;
+    color: #98a2b2;
+    font-size: 13px;
+}
+
+@media(max-width: 576px) {
+    .report-value { font-size: 23px; }
+    .report-card { padding: 16px; }
+}
+
+
+/* Dark and clear text on glass cards */
+.report-card h6 {
+    color: #26354c !important;
+    font-weight: 600;
+}
+
+.report-value {
+    color: #17243a !important;
+    font-weight: 750;
+}
+
+.report-section-title {
+    color: #17243a !important;
+}
+
+.report-subtitle {
+    color: #465570 !important;
+}
+
+.status-label {
+    color: #26354c !important;
+    font-weight: 600;
+}
+
+.report-table th {
+    color: #34435b !important;
+    font-weight: 700;
+}
+
+.report-table td {
+    color: #26354c !important;
+}
+
+.report-table td strong {
+    color: #17243a;
+}
+
+
+.report-card {
+    background: rgba(220, 240, 255, 0.48);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow:
+        0 8px 32px rgba(65, 130, 190, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.report-card:hover {
+    background: rgba(210, 236, 255, 0.62);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(65, 130, 190, 0.18);
+}
+
+
+
+.empty-report {
+    color: #526078 !important;
+}
+
+/* Keep financial status colors visible */
+.report-value.text-success,
+.report-table .text-success {
+    color: #087747 !important;
+}
+
+.report-value.text-danger,
+.report-table .text-danger {
+    color: #c03939 !important;
+}
+
+
+/* A4 Landscape Report Printing */
+@page {
+    size: A4 landscape;
+    margin: 8mm;
+}
+
+@media print {
+
+    body {
+        background: #ffffff !important;
+        color: #17243a !important;
+        font-size: 9px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Hide dashboard navigation and buttons */
+    .sidebar,
+    .topbar,
+    .navbar,
+    .no-print,
+    button,
+    .btn {
+        display: none !important;
+    }
+
+    /* Use full printable width */
+    .main-content,
+    .content,
+    .page-content,
+    .container,
+    .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Report heading */
+    h1, h2, h3, h4, h5, h6 {
+        color: #17243a !important;
+    }
+
+    /* Glass cards become clean print cards */
+    .report-card {
+        background: #f0f8ff !important;
+        border: 1px solid #cbddec !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 8px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .report-value,
+    .report-section-title,
+    .report-table td,
+    .report-table th {
+        color: #17243a !important;
+    }
+
+    /* Tables fit the A4 page */
+    .report-table {
+        width: 100% !important;
+        font-size: 9px !important;
+        border-collapse: collapse !important;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 4px !important;
+        border: 8px solid #d5e0eb !important;
+        white-space: normal !important;
+    }
+
+ .row {
+        --bs-gutter-x: 10px;
+        --bs-gutter-y: 8px;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    /* Avoid splitting report sections */
+    .report-section,
+    .status-track {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Remove hover effects */
+    .report-card:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+}
+
+
+</style>
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="reports-header">
+    <div>
+        <h2>Reports & Analytics</h2>
+        <p class="report-subtitle">Hospital performance and database statistics</p>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> Print Report
+    </button>
+</div>
+
+<!-- MAIN STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="report-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Total Patients</h6>
+                    <div class="report-value">{{ summary.total_patients }}</div>
+                </div>
+                <div class="report-icon icon-blue">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="report-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Total Appointments</h6>
+                    <div class="report-value">{{ summary.total_appointments }}</div>
+                </div>
+                <div class="report-icon icon-purple">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="report-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Active Admissions</h6>
+                    <div class="report-value">{{ summary.active_admissions }}</div>
+                </div>
+                <div class="report-icon icon-orange">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="report-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Total Beds</h6>
+                    <div class="report-value">{{ summary.total_beds }}</div>
+                </div>
+                <div class="report-icon icon-green">
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FINANCIAL STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-4 col-md-6">
+        <div class="report-card">
+            <h6>Total Billed Amount</h6>
+            <div class="report-value">
+                ₹{{ "{:,.2f}".format(summary.total_billed or 0) }}
+            </div>
+            <small class="text-muted">Total generated bills</small>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+        <div class="report-card">
+            <h6>Total Collected Amount</h6>
+            <div class="report-value text-success">
+                ₹{{ "{:,.2f}".format(summary.total_collected or 0) }}
+            </div>
+            <small class="text-muted">Recorded payments</small>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+        <div class="report-card">
+            <h6>Outstanding Balance</h6>
+            <div class="report-value text-danger">
+                ₹{{ "{:,.2f}".format(summary.outstanding_balance or 0) }}
+            </div>
+            <small class="text-muted">Pending bill amount</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- APPOINTMENT AND ADMISSION STATUS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-6">
+        <div class="report-card">
+            <h5 class="report-section-title">Appointment Status</h5>
+
+            {% if appointment_status %}
+                {% for item in appointment_status %}
+                <div class="status-row">
+                    <div class="status-label">
+                        <span>{{ item.status }}</span>
+                        <strong>{{ item.total }}</strong>
+                    </div>
+                    <div class="status-track">
+                        <div class="status-fill fill-blue"
+                             style="width: {{ (item.total * 100 / summary.total_appointments) if summary.total_appointments else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-report">No appointment records found.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="report-card">
+            <h5 class="report-section-title">Admission Status</h5>
+
+            {% if admission_status %}
+                {% for item in admission_status %}
+                <div class="status-row">
+                    <div class="status-label">
+                        <span>{{ item.status }}</span>
+                        <strong>{{ item.total }}</strong>
+                    </div>
+                    <div class="status-track">
+                        <div class="status-fill fill-purple"
+                             style="width: {{ (item.total * 100 / (summary.active_admissions + summary.discharged_admissions)) if (summary.active_admissions + summary.discharged_admissions) else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-report">No admission records found.</div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- BED STATUS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-5">
+        <div class="report-card">
+            <h5 class="report-section-title">Bed Availability</h5>
+
+            {% for item in bed_status %}
+            <div class="status-row">
+                <div class="status-label">
+                    <span>{{ item.status }}</span>
+                    <strong>{{ item.total }}</strong>
+                </div>
+                <div class="status-track">
+                    <div class="status-fill
+                        {% if item.status == 'Available' %}fill-green
+                        {% elif item.status == 'Occupied' %}fill-blue
+                        {% elif item.status == 'Cleaning' %}fill-orange
+                        {% else %}fill-red{% endif %}"
+                        style="width: {{ (item.total * 100 / summary.total_beds) if summary.total_beds else 0 }}%">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="report-card">
+            <h5 class="report-section-title">Discharge Overview</h5>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="report-icon icon-green mb-3">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                    <h6>Discharged Admissions</h6>
+                    <div class="report-value">{{ summary.discharged_admissions }}</div>
+                </div>
+
+                <div class="col-6">
+                    <div class="report-icon icon-purple mb-3">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <h6>Completed Discharge Records</h6>
+                    <div class="report-value">{{ summary.total_discharge_records }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- BILL TYPE SUMMARY -->
+<div class="report-card mb-4">
+    <h5 class="report-section-title">Billing Summary</h5>
+
+    <div class="table-responsive">
+        <table class="table report-table">
+            <thead>
+                <tr>
+                    <th>Bill Type</th>
+                    <th>Total Bills</th>
+                    <th>Billed Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Pending Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in bill_type_summary %}
+                <tr>
+                    <td><strong>{{ item.bill_type }}</strong></td>
+                    <td>{{ item.total_bills }}</td>
+                    <td>₹{{ "{:,.2f}".format(item.billed_amount or 0) }}</td>
+                    <td class="text-success">₹{{ "{:,.2f}".format(item.paid_amount or 0) }}</td>
+                    <td class="text-danger">₹{{ "{:,.2f}".format(item.pending_amount or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-report">No billing records found.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- WARD SUMMARY -->
+<div class="report-card mb-4">
+    <h5 class="report-section-title">Ward-wise Bed Summary</h5>
+
+    <div class="table-responsive">
+        <table class="table report-table">
+            <thead>
+                <tr>
+                    <th>Ward Name</th>
+                    <th>Ward Type</th>
+                    <th>Total Beds</th>
+                    <th>Available</th>
+                    <th>Occupied</th>
+                    <th>Cleaning</th>
+                    <th>Maintenance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ward in ward_summary %}
+                <tr>
+                    <td><strong>{{ ward.ward_name }}</strong></td>
+                    <td>{{ ward.ward_type }}</td>
+                    <td>{{ ward.total_beds }}</td>
+                    <td class="text-success">{{ ward.available }}</td>
+                    <td class="text-primary">{{ ward.occupied }}</td>
+                    <td class="text-warning">{{ ward.cleaning }}</td>
+                    <td class="text-danger">{{ ward.maintenance }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-report">No active ward records found.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

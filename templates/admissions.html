@@ -1,0 +1,500 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .admission-page {
+        color: #fff;
+        padding-bottom: 30px;
+    }
+
+    .admission-page .page-subtitle {
+        color: #d7eaff;
+    }
+
+    .admission-page .admission-card {
+        background: rgba(255,255,255,0.13);
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 18px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        color: #fff;
+        overflow: hidden;
+    }
+
+    .admission-page .admission-card .card-body {
+        padding: 24px;
+    }
+
+    .admission-page .section-heading {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        color: #fff;
+    }
+
+    .admission-page .form-label {
+        color: #f0f7ff;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .admission-page .form-control,
+    .admission-page .form-select {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.28);
+        color: #fff;
+        border-radius: 10px;
+        padding: 11px 13px;
+    }
+
+    .admission-page .form-control::placeholder {
+        color: rgba(255,255,255,0.65);
+    }
+
+    .admission-page .form-control:focus,
+    .admission-page .form-select:focus {
+        background: rgba(255,255,255,0.18);
+        border-color: #7dd3fc;
+        color: #fff;
+        box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+    }
+
+    .admission-page .form-select option {
+        background: #fff;
+        color: #172b4d;
+    }
+
+    .admission-page .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+
+    .admission-page .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #fff;
+        --bs-table-hover-bg: rgba(255,255,255,0.08);
+        --bs-table-hover-color: #fff;
+        margin-bottom: 0;
+    }
+
+    .admission-page .table thead th {
+        color: #d9edff;
+        font-size: 13px;
+        white-space: nowrap;
+        border-bottom: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .admission-page .table tbody td {
+        color: #fff;
+        font-size: 13px;
+        border-color: rgba(255,255,255,0.12);
+        vertical-align: middle;
+    }
+
+    .admission-page .empty-message {
+        color: #d8eaff !important;
+        padding: 20px !important;
+    }
+
+    .admission-page .table-responsive {
+        border-radius: 10px;
+    }
+
+    .admission-page .page-badge {
+        background: rgba(59,130,246,0.25);
+        border: 1px solid rgba(147,197,253,0.4);
+        color: #fff;
+        padding: 10px 15px;
+        border-radius: 10px;
+    }
+
+    .admission-page .required-star {
+        color: #ffb4b4;
+    }
+
+    @media(max-width: 768px) {
+        .admission-page .admission-card .card-body {
+            padding: 17px;
+        }
+
+        .admission-page .page-title {
+            font-size: 23px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid py-3 admission-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1 page-title">IPD Admissions</h2>
+            <p class="page-subtitle mb-0">
+                Manage wards, beds and patient admissions
+            </p>
+        </div>
+
+        <span class="page-badge">
+            <i class="fa-solid fa-hospital me-2"></i>
+            In-Patient Department
+        </span>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- WARD SETUP -->
+    <div class="admission-card mb-4">
+        <div class="card-body">
+            <h5 class="section-heading">
+                <i class="fa-solid fa-building me-2"></i>
+                Ward Setup
+            </h5>
+
+            <form method="POST" action="{{ url_for('admissions') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="add_ward">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Ward Name <span class="required-star">*</span></label>
+                        <input type="text" name="ward_name" class="form-control"
+                               placeholder="e.g. General Ward" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Ward Type <span class="required-star">*</span></label>
+                        <select name="ward_type" class="form-select" required>
+                            <option value="">Select Ward Type</option>
+                            <option value="General">General</option>
+                            <option value="Private">Private</option>
+                            <option value="ICU">ICU</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Pediatric">Pediatric</option>
+                            <option value="Maternity">Maternity</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Description</label>
+                        <input type="text" name="description" class="form-control"
+                               placeholder="Optional description">
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-plus me-1"></i> Add Ward
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- BED SETUP -->
+    <div class="admission-card mb-4">
+        <div class="card-body">
+            <h5 class="section-heading">
+                <i class="fa-solid fa-bed me-2"></i>
+                Bed Setup
+            </h5>
+
+            <form method="POST" action="{{ url_for('admissions') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="add_bed">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Select Ward <span class="required-star">*</span></label>
+                        <select name="ward_id" class="form-select" required>
+                            <option value="">Select Ward</option>
+                            {% for ward in wards %}
+                                <option value="{{ ward.id }}">
+                                    {{ ward.ward_name }} ({{ ward.ward_type }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Bed Number <span class="required-star">*</span></label>
+                        <input type="text" name="bed_number" class="form-control"
+                               placeholder="e.g. B-101" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Bed Type <span class="required-star">*</span></label>
+                        <select name="bed_type" class="form-select" required>
+                            <option value="">Select Bed Type</option>
+                            <option value="Normal">Normal</option>
+                            <option value="ICU">ICU</option>
+                            <option value="Private">Private</option>
+                            <option value="Emergency">Emergency</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-plus me-1"></i> Add Bed
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- NEW ADMISSION -->
+    <div class="admission-card mb-4">
+        <div class="card-body">
+            <h5 class="section-heading">
+                <i class="fa-solid fa-hospital-user me-2"></i>
+                New Patient Admission
+            </h5>
+
+            <form method="POST" action="{{ url_for('admissions') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="add_admission">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Select Patient <span class="required-star">*</span></label>
+                        <select name="patient_id" class="form-select" required>
+                            <option value="">Select Patient</option>
+                            {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.full_name }} ({{ patient.uhid }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Select Doctor <span class="required-star">*</span></label>
+                        <select name="doctor_id" class="form-select" required>
+                            <option value="">Select Doctor</option>
+                            {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">
+                                    {{ doctor.full_name }} - {{ doctor.department }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Available Bed <span class="required-star">*</span></label>
+                        <select name="bed_id" class="form-select" required>
+                            <option value="">Select Available Bed</option>
+                            {% for bed in available_beds %}
+                                <option value="{{ bed.id }}">
+                                    {{ bed.ward_name }} - {{ bed.bed_number }}
+                                    ({{ bed.bed_type }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Admission Date & Time</label>
+                        <input type="datetime-local" name="admission_at" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Admission Reason <span class="required-star">*</span></label>
+                        <textarea name="admission_reason" class="form-control"
+                                  rows="3" placeholder="Enter reason for admission"
+                                  required></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-check me-1"></i>
+                            Admit Patient
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- WARD AND BED RECORDS -->
+    <div class="row g-4 mb-4">
+
+        <!-- WARD RECORDS -->
+        <div class="col-lg-5">
+            <div class="admission-card h-100">
+                <div class="card-body">
+                    <h5 class="section-heading">
+                        <i class="fa-solid fa-building me-2"></i>
+                        Ward Records
+                    </h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Ward Name</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for ward in wards %}
+                                <tr>
+                                    <td>{{ ward.ward_name }}</td>
+                                    <td>{{ ward.ward_type }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center empty-message">
+                                        No wards added yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- BED RECORDS -->
+        <div class="col-lg-7">
+            <div class="admission-card h-100">
+                <div class="card-body">
+                    <h5 class="section-heading">
+                        <i class="fa-solid fa-bed me-2"></i>
+                        Bed Records
+                    </h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Ward</th>
+                                    <th>Bed</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for bed in beds %}
+                                <tr>
+                                    <td>{{ bed.ward_name }}</td>
+                                    <td>{{ bed.bed_number }}</td>
+                                    <td>{{ bed.bed_type }}</td>
+                                    <td>
+                                        <span class="badge
+                                            {% if bed.status == 'Available' %}bg-success
+                                            {% elif bed.status == 'Occupied' %}bg-danger
+                                            {% else %}bg-warning text-dark{% endif %}">
+                                            {{ bed.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center empty-message">
+                                        No beds added yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ADMISSION RECORDS -->
+    <div class="admission-card">
+        <div class="card-body">
+            <h5 class="section-heading">
+                <i class="fa-solid fa-clipboard-list me-2"></i>
+                Admission Records
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>UHID</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Ward / Bed</th>
+                            <th>Admission Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for admission in admissions %}
+                        <tr>
+                            <td>#{{ admission.id }}</td>
+                            <td>{{ admission.patient_name }}</td>
+                            <td>{{ admission.uhid }}</td>
+                            <td>{{ admission.doctor_name }}</td>
+                            <td>{{ admission.department }}</td>
+                            <td>
+                                {{ admission.ward_name or 'Not assigned' }}
+                                /
+                                {{ admission.bed_number or 'N/A' }}
+                            </td>
+                            <td>{{ admission.admission_at }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if admission.status == 'Admitted' %}bg-success
+                                    {% elif admission.status == 'Discharged' %}bg-secondary
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ admission.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center empty-message">
+                                No admission records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

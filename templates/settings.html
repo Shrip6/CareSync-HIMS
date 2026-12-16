@@ -1,0 +1,233 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settings | CareSync HIMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.settings-card {
+    background: rgba(220, 240, 255, 0.48);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(65,130,190,0.12);
+    margin-bottom: 22px;
+}
+.settings-title {
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-shadow: 0 2px 8px rgba(80, 120, 160, 0.18);
+}
+.settings-subtitle {
+    color: #526078;
+    font-size: 13px;
+}
+.settings-card label {
+    color: #26354c;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+.settings-card .form-control,
+.settings-card .form-select {
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(100,150,190,0.25);
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: #17243a;
+}
+.settings-card .form-control:focus,
+.settings-card .form-select:focus {
+    border-color: #5b9bd5;
+    box-shadow: 0 0 0 3px rgba(91,155,213,0.12);
+}
+.settings-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2877b8;
+    font-size: 18px;
+}
+.settings-save {
+    background: linear-gradient(135deg,#287fc1,#4ba5dc);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-weight: 600;
+}
+.settings-save:hover {
+    background: #216fae;
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<form method="POST" action="{{ url_for('settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="container-fluid py-3">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="settings-title">System Settings</h3>
+                <p class="settings-subtitle">
+                    Manage hospital information and system preferences
+                </p>
+            </div>
+            <div class="settings-icon">
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+
+        <!-- Hospital Profile -->
+        <div class="settings-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="settings-icon">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <div>
+                    <h5 class="settings-title">Hospital Profile</h5>
+                    <p class="settings-subtitle mb-0">
+                        Basic hospital information
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Hospital Name</label>
+                    <input type="text" name="hospital_name" class="form-control"
+                           value="{{ settings.hospital_name or '' }}"
+                           placeholder="Enter hospital name" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Hospital Email</label>
+                    <input type="email" name="hospital_email" class="form-control"
+                           value="{{ settings.hospital_email or '' }}"
+                           placeholder="Enter email address">
+                </div>
+
+                <div class="col-md-6">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone_number" class="form-control"
+                           value="{{ settings.phone_number or '' }}"
+                           placeholder="Enter phone number">
+                </div>
+
+                <div class="col-md-6">
+                    <label>Website</label>
+                    <input type="text" name="website" class="form-control"
+                           value="{{ settings.website or '' }}"
+                           placeholder="Enter website">
+                </div>
+
+                <div class="col-12">
+                    <label>Hospital Address</label>
+                    <textarea name="hospital_address" class="form-control" rows="3"
+                              placeholder="Enter complete address">{{ settings.hospital_address or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Preferences -->
+        <div class="settings-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="settings-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div>
+                    <h5 class="settings-title">System Preferences</h5>
+                    <p class="settings-subtitle mb-0">
+                        Configure basic system settings
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Date Format</label>
+                    <select name="date_format" class="form-select">
+                        <option value="DD-MM-YYYY" {% if settings.date_format == 'DD-MM-YYYY' %}selected{% endif %}>DD-MM-YYYY</option>
+                        <option value="MM-DD-YYYY" {% if settings.date_format == 'MM-DD-YYYY' %}selected{% endif %}>MM-DD-YYYY</option>
+                        <option value="YYYY-MM-DD" {% if settings.date_format == 'YYYY-MM-DD' %}selected{% endif %}>YYYY-MM-DD</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Currency</label>
+                    <select name="currency" class="form-select">
+                        <option value="INR" {% if settings.currency == 'INR' %}selected{% endif %}>INR (₹)</option>
+                        <option value="USD" {% if settings.currency == 'USD' %}selected{% endif %}>USD ($)</option>
+                        <option value="EUR" {% if settings.currency == 'EUR' %}selected{% endif %}>EUR (€)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Time Zone</label>
+                    <select name="timezone" class="form-select">
+                        <option value="Asia/Kolkata" {% if settings.timezone == 'Asia/Kolkata' %}selected{% endif %}>Asia/Kolkata (IST)</option>
+                        <option value="UTC" {% if settings.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="settings-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="settings-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h5 class="settings-title">Security</h5>
+                    <p class="settings-subtitle mb-0">
+                        Account security information
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password" class="form-control"
+                           placeholder="Enter current password"
+                           autocomplete="current-password">
+                </div>
+
+                <div class="col-md-6">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" class="form-control"
+                           placeholder="Enter new password"
+                           autocomplete="new-password">
+                </div>
+
+                <div class="col-md-6">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control"
+                           placeholder="Confirm new password"
+                           autocomplete="new-password">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end mb-4">
+            <button type="submit" class="settings-save">
+                <i class="fas fa-save me-2"></i>Save Settings
+            </button>
+        </div>
+
+    </div>
+</form>
+
+{% endblock %}

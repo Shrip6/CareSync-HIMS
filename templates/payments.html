@@ -1,0 +1,548 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payments | HIMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.payment-page {
+    color: #fff;
+}
+
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.payment-header h2 {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.payment-header p {
+    color: rgba(255,255,255,.7);
+    margin: 6px 0 0;
+}
+
+.payment-card {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.12);
+    margin-bottom: 24px;
+}
+
+.payment-card h5 {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.payment-stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.payment-stat-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: rgba(255,255,255,.17);
+    font-size: 22px;
+}
+
+.payment-stat small {
+    color: rgba(255,255,255,.7);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.payment-stat h3 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.payment-page .form-label {
+    color: rgba(255,255,255,.9);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.payment-page .form-control,
+.payment-page .form-select {
+    background: rgba(255,255,255,.95);
+    color: #263449;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    min-height: 45px;
+}
+
+.payment-page .form-control:focus,
+.payment-page .form-select:focus {
+    border-color: #65d5ff;
+    box-shadow: 0 0 0 3px rgba(101,213,255,.2);
+}
+
+.bill-info {
+    display: none;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 18px 0;
+}
+
+.bill-info-item {
+    margin-bottom: 12px;
+}
+
+.bill-info-item small {
+    display: block;
+    color: rgba(255,255,255,.65);
+    margin-bottom: 4px;
+}
+
+.bill-info-item strong {
+    font-size: 16px;
+}
+
+.balance-highlight {
+    color: #ffd166;
+    font-size: 22px !important;
+}
+
+.payment-submit {
+    background: linear-gradient(135deg,#00b4db,#0083b0);
+    border: none;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.payment-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,180,219,.25);
+    color: #fff;
+}
+
+.payment-table {
+    color: #fff;
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.payment-table thead th {
+    color: rgba(255,255,255,.75);
+    border-bottom: 1px solid rgba(255,255,255,.2);
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 15px 12px;
+}
+
+.payment-table tbody td {
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+.payment-table tbody tr:hover {
+    background: rgba(255,255,255,.07);
+}
+
+.payment-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(25,190,150,.18);
+    color: #80f0ce;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.payment-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: rgba(255,255,255,.65);
+}
+
+.payment-empty i {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.payment-table-wrap {
+    overflow-x: auto;
+}
+
+@media(max-width:768px) {
+    .payment-card {
+        padding: 17px;
+    }
+
+    .payment-header h2 {
+        font-size: 23px;
+    }
+}
+
+
+/* Payment History Table - Glass Theme Fix */
+.payment-table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: #ffffff !important;
+    --bs-table-border-color: rgba(255,255,255,.15) !important;
+    --bs-table-striped-bg: rgba(255,255,255,.05) !important;
+    --bs-table-hover-bg: rgba(255,255,255,.08) !important;
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+.payment-table thead,
+.payment-table tbody,
+.payment-table tr,
+.payment-table th,
+.payment-table td {
+    background-color: transparent !important;
+    color: #ffffff !important;
+}
+
+.payment-table tbody tr:hover {
+    background: rgba(255,255,255,.08) !important;
+}
+
+.payment-table tbody td {
+    border-color: rgba(255,255,255,.15) !important;
+}
+
+.payment-table .text-light {
+    color: rgba(255,255,255,.75) !important;
+}
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+
+    <div class="payment-header">
+        <div>
+            <h2><i class="fa-solid fa-money-bill-transfer me-2"></i>Payments</h2>
+            <p>Receive payments and manage payment transactions.</p>
+        </div>
+        <span class="badge bg-info text-dark px-3 py-2">
+            HIMS Payment Management
+        </span>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="payment-card">
+                <div class="payment-stat">
+                    <div class="payment-stat-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <small>Total Payments Received</small>
+                        <h3>₹{{ "%.2f"|format(payment_summary.total_collected or 0) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="payment-card">
+                <div class="payment-stat">
+                    <div class="payment-stat-icon">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div>
+                        <small>Total Transactions</small>
+                        <h3>{{ payment_summary.total_payments or 0 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receive Payment -->
+    <div class="payment-card">
+        <h5><i class="fa-solid fa-circle-plus me-2"></i>Receive New Payment</h5>
+
+        {% if pending_bills %}
+        <form method="POST" action="{{ url_for('payments') }}" id="paymentForm">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Select Pending Bill *</label>
+                    <select name="bill_id" id="billSelect" class="form-select" required>
+                        <option value="">-- Select Bill --</option>
+                        {% for bill in pending_bills %}
+                        <option
+                            value="{{ bill.id }}"
+                            data-number="{{ bill.bill_number }}"
+                            data-patient="{{ bill.full_name }}"
+                            data-uhid="{{ bill.uhid }}"
+                            data-type="{{ bill.bill_type }}"
+                            data-total="{{ bill.grand_total }}"
+                            data-paid="{{ bill.paid_amount }}"
+                            data-balance="{{ bill.balance }}"
+                        >
+                            {{ bill.bill_number }} | {{ bill.full_name }} | Balance: ₹{{ "%.2f"|format(bill.balance) }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Payment Amount (₹) *</label>
+                    <input
+                        type="number"
+                        name="amount"
+                        id="paymentAmount"
+                        class="form-control"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter payment amount"
+                        required
+                    >
+                    <small class="text-light opacity-75">
+                        Amount cannot exceed the remaining balance.
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Selected Bill Information -->
+            <div class="bill-info" id="billInfo">
+                <div class="row g-3">
+                    <div class="col-md-4 bill-info-item">
+                        <small>Bill Number</small>
+                        <strong id="infoBill">-</strong>
+                    </div>
+
+                    <div class="col-md-4 bill-info-item">
+                        <small>Patient Name</small>
+                        <strong id="infoPatient">-</strong>
+                    </div>
+
+                    <div class="col-md-4 bill-info-item">
+                        <small>UHID</small>
+                        <strong id="infoUhid">-</strong>
+                    </div>
+
+                    <div class="col-md-4 bill-info-item">
+                        <small>Bill Type</small>
+                        <strong id="infoType">-</strong>
+                    </div>
+
+                    <div class="col-md-4 bill-info-item">
+                        <small>Total Bill</small>
+                        <strong id="infoTotal">₹0.00</strong>
+                    </div>
+
+                    <div class="col-md-4 bill-info-item">
+                        <small>Already Paid</small>
+                        <strong id="infoPaid">₹0.00</strong>
+                    </div>
+
+                    <div class="col-md-12 bill-info-item">
+                        <small>Remaining Balance</small>
+                        <strong class="balance-highlight" id="infoBalance">₹0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+
+                <div class="col-md-6">
+                    <label class="form-label">Payment Mode *</label>
+                    <select name="payment_mode" class="form-select" required>
+                        <option value="">-- Select Payment Mode --</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Transaction Reference</label>
+                    <input
+                        type="text"
+                        name="reference"
+                        class="form-control"
+                        maxlength="120"
+                        placeholder="Optional transaction ID / reference"
+                    >
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn payment-submit">
+                    <i class="fa-solid fa-check-circle me-2"></i>
+                    Record Payment
+                </button>
+            </div>
+
+        </form>
+        {% else %}
+        <div class="payment-empty">
+            <i class="fa-solid fa-circle-check"></i>
+            <h6>No Pending Bills</h6>
+            <p class="mb-0">There are currently no outstanding bills to receive payment for.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Payment History -->
+    <div class="payment-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i>
+                Payment History
+            </h5>
+            <span class="badge bg-light text-dark">
+                {{ payment_records|length }} Records
+            </span>
+        </div>
+
+        <div class="payment-table-wrap">
+            <table class="table payment-table">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Bill Number</th>
+                        <th>Patient</th>
+                        <th>Amount</th>
+                        <th>Payment Mode</th>
+                        <th>Reference</th>
+                        <th>Received By</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payment_records %}
+                    <tr>
+                        <td>#{{ payment.id }}</td>
+                        <td>{{ payment.bill_number }}</td>
+                        <td>
+                            <strong>{{ payment.full_name }}</strong><br>
+                            <small class="text-light opacity-75">{{ payment.uhid }}</small>
+                        </td>
+                        <td>
+                            <strong>₹{{ "%.2f"|format(payment.amount) }}</strong>
+                        </td>
+                        <td>
+                            <span class="payment-badge">{{ payment.payment_mode }}</span>
+                        </td>
+                        <td>{{ payment.reference or '-' }}</td>
+                        <td>{{ payment.received_by_name or 'N/A' }}</td>
+                        <td>
+                            {% if payment.paid_at %}
+                                {{ payment.paid_at.strftime("%d-%m-%Y %I:%M %p") }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="payment-empty">
+                                <i class="fa-solid fa-receipt"></i>
+                                <h6>No Payment Records Yet</h6>
+                                <p class="mb-0">Received payments will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const billSelect = document.getElementById("billSelect");
+    const paymentAmount = document.getElementById("paymentAmount");
+    const billInfo = document.getElementById("billInfo");
+    const paymentForm = document.getElementById("paymentForm");
+
+    if (!billSelect) return;
+
+    let selectedBalance = 0;
+
+    billSelect.addEventListener("change", function () {
+        const option = this.options[this.selectedIndex];
+
+        if (!option.value) {
+            billInfo.style.display = "none";
+            paymentAmount.removeAttribute("max");
+            selectedBalance = 0;
+            return;
+        }
+
+        const total = parseFloat(option.dataset.total);
+        const paid = parseFloat(option.dataset.paid);
+        selectedBalance = parseFloat(option.dataset.balance);
+
+        document.getElementById("infoBill").textContent = option.dataset.number;
+        document.getElementById("infoPatient").textContent = option.dataset.patient;
+        document.getElementById("infoUhid").textContent = option.dataset.uhid;
+        document.getElementById("infoType").textContent = option.dataset.type;
+        document.getElementById("infoTotal").textContent = "₹" + total.toFixed(2);
+        document.getElementById("infoPaid").textContent = "₹" + paid.toFixed(2);
+        document.getElementById("infoBalance").textContent = "₹" + selectedBalance.toFixed(2);
+
+        paymentAmount.max = selectedBalance.toFixed(2);
+        paymentAmount.value = "";
+        billInfo.style.display = "block";
+    });
+
+    paymentForm.addEventListener("submit", function (event) {
+        const amount = parseFloat(paymentAmount.value);
+
+        if (!billSelect.value) {
+            event.preventDefault();
+            alert("Please select a bill.");
+            return;
+        }
+
+        if (!Number.isFinite(amount) || amount <= 0 || amount > selectedBalance) {
+            event.preventDefault();
+            alert("Enter a valid amount not exceeding the remaining balance.");
+        }
+    });
+
+});
+</script>
+{% endblock %}
+
