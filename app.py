@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 
 from models import get_db_connection, get_settings, update_settings
 
-load_dotenv()
+load_dotenv()   
 
 app = Flask(__name__)
 
@@ -2305,4 +2305,4 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "create-user":
         create_user()
     else:
-        app.run(debug=True)
+        app.run(debug=False)
