@@ -1,4 +1,5 @@
 
+
 import os
 import mysql.connector
 from dotenv import load_dotenv
@@ -7,14 +8,26 @@ load_dotenv()
 
 DB_CONFIG = {
     "host": os.getenv("MYSQL_HOST", "localhost"),
+    "port": int(os.getenv("MYSQL_PORT", "3306")),
     "user": os.getenv("MYSQL_USER", "root"),
     "password": os.getenv("MYSQL_PASSWORD"),
     "database": os.getenv("MYSQL_DATABASE", "hims_db"),
 }
 
+# Enable SSL when a CA certificate is configured
+ssl_ca = os.getenv("MYSQL_SSL_CA")
+
+if ssl_ca:
+    DB_CONFIG.update({
+        "ssl_ca": ssl_ca,
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True,
+    })
+
 
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
+
 
 
 def get_settings():
